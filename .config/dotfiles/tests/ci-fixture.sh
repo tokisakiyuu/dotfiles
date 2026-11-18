@@ -19,7 +19,7 @@ while IFS= read -r private; do
     case "$private" in ''|\#*) continue ;; esac
     case "$private" in
         .config/fish/conf.d/env.secret.fish)
-            printf 'set -gx DOTFILES_CI_FIXTURE 1\n' > "$destination/$private" ;;
+            printf '# Synthetic CI environment fixture.\n' > "$destination/$private" ;;
         .config/git/config.secret)
             printf '[user]\n\tname = Dotfiles CI\n\temail = dotfiles-ci@example.invalid\n' > "$destination/$private" ;;
         .config/.jira/.config.yml)

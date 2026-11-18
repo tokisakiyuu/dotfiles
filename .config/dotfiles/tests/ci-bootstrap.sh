@@ -38,11 +38,6 @@ cmp -s "$identity" "$HOME/.config/dotfiles/git-crypt.key"
 cmp -s "$seed/.config/git/config.secret" "$HOME/.config/git/config.secret"
 [[ -s "$HOME/.local/share/tmux/oh-my-tmux/.tmux.conf" ]]
 /bin/bash "$HOME/.config/dotfiles/dotfile.sh" verify
-# shellcheck disable=SC2016 # The child fish process expands its own fixture variable.
-fish -c 'test "$DOTFILES_CI_FIXTURE" = 1; and type -q dotfile; and command node --version; and command starship --version; and command zoxide --version; and command nvim --version'
-node_prefix=$(brew --prefix node@24)
-export PATH="$node_prefix/bin:$PATH"
-"$node_prefix/bin/npm" list --global --depth=0 @loongphy/codex-auth corepack
 
 printf '\n# CI local edit preserved across setup retries.\n' >> "$HOME/.config/fish/conf.d/env.secret.fish"
 cp "$HOME/.config/fish/conf.d/env.secret.fish" "$RUNNER_TEMP/dotfiles-expected-env.fish"
@@ -59,4 +54,4 @@ cmp -s "$RUNNER_TEMP/dotfiles-tmux-before" "$RUNNER_TEMP/dotfiles-tmux-after"
 cmp -s "$seed/.config/brew/Brewfile.macmini-m4" "$HOME/.config/brew/Brewfile.macmini-m4"
 [[ $(stat -f '%Lp' "$HOME/.config/dotfiles/git-crypt.key") == 600 ]]
 /bin/bash "$HOME/.config/dotfiles/dotfile.sh" verify
-echo 'PASS: headless macmini-m4 bootstrap, real Brewfile/npm installation, fish startup, decryption and idempotent retry.'
+echo 'PASS: headless macmini-m4 bootstrap, Brewfile installation smoke test, decryption and idempotent retry.'

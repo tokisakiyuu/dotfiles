@@ -47,18 +47,13 @@ done
 grep -Fq 'Usage: setup.sh' "$stage/setup-help.out"
 /bin/bash "$metadata/dotfile.sh" help > "$stage/help.out"
 grep -Fq 'Usage:' "$stage/help.out"
-/bin/bash "$root/.config/tmux/scripts/agent-status.sh" --help > "$stage/help.out"
-grep -Fq 'Usage:' "$stage/help.out"
 cat "$metadata/bootstrap.sh" | /bin/bash -s -- --help > "$stage/bootstrap-pipe.out"
 grep -Fq 'Usage:' "$stage/bootstrap-pipe.out"
 
 for path in bootstrap.sh setup.sh rotate-key.sh checkout.sh key-file.sh install/brew.sh install/lib.sh install/worktree.sh; do
     /bin/bash -u -c 'source "$1"' source-check "$metadata/$path"
 done
-for path in agent-status.sh agent-status-worker.sh; do
-    (cd "$root/.config/tmux/scripts" && /bin/bash -u -c 'source "$1"; [[ ${worker_dir:-$PWD} == "$PWD" ]]' source-check "$path")
-done
-echo 'PASS: public help/file entry points and supported source imports work, including basename-only tmux imports.'
+echo 'PASS: public help/file entry points and supported source imports work.'
 
 # Stub state-changing commands; the actual installer bodies still run.
 cat > "$stage/install-env.sh" <<'ENVIRONMENT'

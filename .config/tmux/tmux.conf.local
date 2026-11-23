@@ -197,7 +197,7 @@ tmux_conf_theme_terminal_title="#h ❐ #S ● #I #W"
 tmux_conf_theme_window_status_fg="$tmux_conf_theme_colour_3"
 tmux_conf_theme_window_status_bg="$tmux_conf_theme_colour_15"
 tmux_conf_theme_window_status_attr="italics"
-tmux_conf_theme_window_status_format="#{?window_last_flag,, }#I#{?window_zoomed_flag,z,} #W#{E:@agent-status-icon}#{?window_last_flag,, }"
+tmux_conf_theme_window_status_format="#{?window_last_flag,, }#I#{?window_zoomed_flag,z,} #W#{?window_last_flag,, }"
 #tmux_conf_theme_window_status_format="#{circled_window_index} #W#{?#{||:#{window_bell_flag},#{window_zoomed_flag}}, ,}#{?window_bell_flag,!,}#{?window_zoomed_flag,Z,}"
 #tmux_conf_theme_window_status_format="#I #W#{?#{||:#{window_bell_flag},#{window_zoomed_flag}}, ,}#{?window_bell_flag,🔔,}#{?window_zoomed_flag,🔍,}"
 
@@ -214,7 +214,7 @@ tmux_conf_theme_window_status_format="#{?window_last_flag,, }#I#{?window_zoomed_
 tmux_conf_theme_window_status_current_fg="$tmux_conf_theme_colour_1"
 tmux_conf_theme_window_status_current_bg="$tmux_conf_theme_colour_4"
 tmux_conf_theme_window_status_current_attr="bold,italics"
-tmux_conf_theme_window_status_current_format="#I#{?window_zoomed_flag,z,} #W#{E:@agent-status-icon}"
+tmux_conf_theme_window_status_current_format="#I#{?window_zoomed_flag,z,} #W"
 #tmux_conf_theme_window_status_current_format="#{circled_window_index} #W#{?#{||:#{window_bell_flag},#{window_zoomed_flag}}, ,}#{?window_bell_flag,!,}#{?window_zoomed_flag,Z,}"
 #tmux_conf_theme_window_status_current_format="#I #W#{?#{||:#{window_bell_flag},#{window_zoomed_flag}}, ,}#{?window_bell_flag,🔔,}#{?window_zoomed_flag,🔍,}"
 
@@ -272,26 +272,8 @@ tmux_conf_theme_right_separator_sub="|"
 #     - #{username_ssh}
 tmux_conf_theme_status_left="#S "  # overridden below by a #!important status-left (see status-position section)
 
-# === CWD path → icon mapping =================================================
-# Each line wraps the previous, building a nested tmux substitution chain.
-# Order matters: list MORE SPECIFIC paths FIRST (they get applied first).
-# To add a new mapping, copy any line below and edit the path + icon.
-# To remove one, delete the line.
-cwd_format='pane_current_path'
-cwd_format="#{s|$HOME/Space/work/([^/]+)|#[fg=#b4f9f8]\\1#[default]|i:$cwd_format}"
-cwd_format="#{s|$HOME/Space/projects/([^/]+)|#[fg=#b4f9b4]\\1#[default]|i:$cwd_format}"
-# fallback: $HOME → ~  (always keep this last)
-cwd_format="#{s|$HOME|~|:$cwd_format}"
-# =============================================================================
-
-# git branch of the focused pane's cwd, e.g. "on  PHA-609"; prints nothing
-# outside a git repo, falls back to short sha on detached HEAD.
-# #() runs via /bin/sh (not default-shell) and is re-expanded on every redraw.
-# single quotes are required: they keep $(...) from running when this file is
-# shell-sourced, and #{pane_current_path} from being expanded by tmux too early
-git_branch_format='#(cd "#{pane_current_path}" 2>/dev/null && { b=$(git symbolic-ref --short -q HEAD 2>/dev/null) || b=$(git rev-parse --short HEAD 2>/dev/null); } && [ -n "$b" ] && echo "on #[fg=#bb9af7] $b#[default] ")'
-
-tmux_conf_theme_status_right=" #{prefix}#{pairing} $cwd_format $git_branch_format#[fg=#ffffff]#{any_battery}%H:%M #[default]"
+# right section only shows transient indicators (prefix/pairing)
+tmux_conf_theme_status_right=" #{prefix}#{pairing} "
 
 # status left style
 tmux_conf_theme_status_left_fg="#ffffff"
@@ -432,9 +414,6 @@ bind m run "cut -c3- '#{TMUX_CONF}' | sh -s _toggle_mouse" \; display 'mouse #{?
 
 # move status line to top
 set -g status-position top
-
-# Agent status: the script owns symbols, timing, and attachment handling.
-run-shell -b '/bin/bash "$HOME/.config/tmux/scripts/agent-status-worker.sh" setup #{q:socket_path}'
 
 bind c new-window -c '#{pane_current_path}' #!important
 
